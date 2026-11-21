@@ -30,5 +30,5 @@ function sign-it {
     fi
 }
 
-sign-it
+#sign-it
 nohup "$APP/Contents/MacOS/Emacs" --debug-init "$@" &> /dev/null &
