@@ -35,5 +35,8 @@ fi
         echo "Warning: doctor return a non-zero status"
     fi
     d "$SCRIPTDIR/brew_symlinks" --exec
+    dumpfile="$HOME/Brewfile.$(hostname -s)"
+    echo "# Saving Homebrew config to $dumpfile"
+    d "$brew" bundle dump --file="$dumpfile" --force --no-npm
     exit 0
 }
