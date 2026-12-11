@@ -48,6 +48,7 @@ resume=
 
 while [ $# -gt 0 ] && [[ $1 =~ ^- ]]; do
     case $1 in
+        --help) usage ;;
         --resume)
             shift
             resume=$1
