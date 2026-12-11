@@ -35,6 +35,7 @@ while [ $# -gt 0 ] && [[ $1 =~ ^- ]]; do
             shift
             ambit=$1
             shift
+            ;;
         --acl)
             shift
             aclversion=$1
@@ -49,6 +50,7 @@ while [ $# -gt 0 ] && [[ $1 =~ ^- ]]; do
             args+=("${aclroot}:${aclroot}")
             shift
             ;;
+        -*) usage "unknown argument: $1" ;;
         *)  break ;;
     esac
 done
@@ -57,12 +59,12 @@ if [ -x "$ambit" ]; then
     :
 elif [ "$ambit" ]; then
     errordie "$ambit is not an executable script"
-elif [ -d $HOME/claude-config ]; then
-    cc=$HOME/claude-config
-elif [ -d $HOME/src/claude-config ]; then
-    cc=$HOME/src/claude-config
-elif [ -d $HOME/src/fi/claude-config ]; then
-    cc=$HOME/src/fi/claude-config
+elif [ -d "$HOME/claude-config" ]; then
+    cc="$HOME/claude-config"
+elif [ -d "$HOME/src/claude-config" ]; then
+    cc="$HOME/src/claude-config"
+elif [ -d "$HOME/src/fi/claude-config" ]; then
+    cc="$HOME/src/fi/claude-config"
 else
     errordie "could not find claude-config"
 fi
@@ -78,7 +80,14 @@ function err_report {
 trap err_report   ERR
 
 {
-    args+=("$HOME/.claude/.claude.json:/home/agent/.claude.json")
+    if [ -f "$HOME/.claude.json" ]; then
+        json="$HOME/.claude.json"
+    elif [ -f "$HOME/.claude/.claude.json" ]; then
+        json="$HOME/.claude/.claude.json"
+    else
+        errordie "Could not find .claude.json"
+    fi
+    args+=("${json}:/home/agent/.claude.json")
 
     # additional directories
     args+=("$@")
