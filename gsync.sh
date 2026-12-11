@@ -35,11 +35,13 @@ repo=$(basename "$(git rev-parse --show-toplevel)")
     # update/rebase on origin
     d git pull -r
 
-    if [ "$repo" = "bink" ]; then
-        d ssh quadra "cd /acl/layer/bink && git pull -r"
-    fi
-    if [ "$repo" = "layer.bin" ]; then
-        d ssh quadra "cd /acl/layer/layer.bin && git pull -r"
+    if [ "$(hostname -s)" = "gremlin" ]; then
+        if [ "$repo" = "bink" ]; then
+            d ssh quadra "cd /acl/layer/bink && git pull -r"
+        fi
+        if [ "$repo" = "layer.bin" ]; then
+            d ssh quadra "cd /acl/layer/layer.bin && git pull -r"
+        fi
     fi
 
     # update other remotes
