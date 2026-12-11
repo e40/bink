@@ -23,7 +23,7 @@ NOTE: you can get Claude itself to write CLAUDE-RESUME by telling it
       to do so in CLAUDE.md:
 
       When you start up, please update the CLAUDE-RESUME file, or create it.
-      It would contain the argument to `--resume` to resume the current
+      It would contain the argument to --resume to resume the current
       session.
 
 If --acl is given, then map /fi/cl/\${acl-version}/bin/linuxamd64.64
