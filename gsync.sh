@@ -26,12 +26,21 @@ git remote get-url origin &> /dev/null || errordie local remote not defined
 origin=$(git remote get-url origin)
 local=$(git remote get-url local)
 
+repo=$(basename "$(git rev-parse --show-toplevel)")
+
 [[ $local =~ ^git:/ ]] || errordie local remote is not local
 [[ $origin =~ github ]] || errordie origin remote is not to github
 
 {
     # update/rebase on origin
     d git pull -r
+
+    if [ "$repo" = "bink" ]; then
+        d ssh quadra "cd /acl/layer/bink && git pull -r"
+    fi
+    if [ "$repo" = "layer.bin" ]; then
+        d ssh quadra "cd /acl/layer/layer.bin && git pull -r"
+    fi
 
     # update other remotes
     d git remote update
