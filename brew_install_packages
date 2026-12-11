@@ -231,7 +231,7 @@ if [[ $host =~ ^(max) ]]; then
         #reikey
 
         # testing these
-        dockutil media-control qemu usage gh sox
+        dockutil media-control usage gh sox
         ical-buddy mole
 
         # listed to quiet runs with --oob arg
