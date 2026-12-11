@@ -7,9 +7,31 @@ prog="$(basename "$0")"
 function usage {
     [ "${*-}" ] && echo "$prog: $*" 1>&2
     cat 1>&2 <<EOF
-Usage: $prog [--switch1] [--switch2 blah]
+Usage: ambit [--resume xxxxx-xxxx-xxxxxx-xxxxx]
+             [--ambit script-path]
+             [--acl acl-version]
+             [--agbin ag-version]
 
-blah blah blah fix me blah blah blah
+Run "claude-config/ambit/ambit" assuming the current directory should be
+the current working directory inside the container.
+
+Also, look for the file CLAUDE-RESUME, which should contains the argument
+to this and claude-config's --resume argument.  If it is found, then
+automatically resume that session.
+
+If --acl is given, then map /fi/cl/\${acl-version}/bin/linuxamd64.64
+to /workspace/acl${acl-version} inside the container.
+
+TODO: yes, the above hardwires the current architecture
+
+--agbin maps /fi/cl/${acl-version}/agraph inside the container. This
+allows AG builds to work seemlessly. 
+
+Also, map either \$HOME/.claude.json OR \$HOME/.claude/claude.json
+to /home/agent/.claude.json inside the container.
+
+At some point, this script could be subsumed into the claude-config
+version.
 EOF
     exit 1
 }
