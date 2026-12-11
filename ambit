@@ -37,6 +37,9 @@ allows AG builds to work seemlessly.
 Also, map either \$HOME/.claude.json OR \$HOME/.claude/claude.json
 to /home/agent/.claude.json inside the container.
 
+A \$HOME/CLAUDE.md file is mapped to /home/agent/CLAUDE.md inside
+the container.
+
 At some point, this script could be subsumed into the claude-config
 version.
 EOF
@@ -127,6 +130,10 @@ trap err_report   ERR
         errordie "Could not find .claude.json"
     fi
     args+=("${json}:/home/agent/.claude.json")
+
+    if [ -f "$HOME/CLAUDE.md" ]; then
+        args+=("$HOME/CLAUDE.md:/home/agent/CLAUDE.md")
+    fi
 
     # additional directories
     args+=("$@")
