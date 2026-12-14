@@ -82,21 +82,21 @@ function d {
 
 sparse=
 
-if [ -x /opt/local/bin/rsync ]; then
+if [ -x /opt/homebrew/bin/rsync ]; then
+    # Mac OS X, use the Homebrew version
+    rsync=/opt/homebrew/bin/rsync
+elif [ -x /opt/local/bin/rsync ]; then
     # Mac OS X, use the macports version
     rsync=/opt/local/bin/rsync
 elif [ -x /usr/local/bin/rsync ]; then
-    # Homebrew or Linux, use the locally installed version, which
-    # understand the flags we need to preserve Mac OS X
-    # file attributes.
+    # If a local version installed, use that
     rsync=/usr/local/bin/rsync
 elif [[ $(rsync --version) =~ version\ 3\. ]]; then
+    # use native version
     rsync=rsync
 else
     errordie Could not find the correct version of rsync
 fi
-
-
 
 # Tweaks needed to copy sparse bundles on Mac OS.
 if [ "$(uname)" = "Darwin" ]; then
