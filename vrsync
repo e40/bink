@@ -17,9 +17,8 @@
 
 maxage=60
 
-opts=
+opts=()
 knock=
-verbose=
 while [ $# -gt 0 ]; do
     case $1 in
 	--knock)
@@ -30,19 +29,26 @@ while [ $# -gt 0 ]; do
 	    shift
 	    maxage=$1
 	    ;;
-	-v) verbose=$1
-	    opts="$opts $1"
-	    ;;
-	-*) opts="$opts $1" ;;
+	-*) opts+=("$1") ;;
 	*) break ;;
     esac
     shift
 done
 
-from="$1"
-to="$2"
+if [ $# -ne 2 ]; then
+    echo "Usage: vrsync [--max-age N] [--knock host] [rsync-opts] from to" 1>&2
+    exit 1
+fi
+
+from=$1
+to=$2
 
 [ -d "$to" ] || mkdir "$to"
+
+# Absolute path of the destination, so --link-dest never needs "..".
+# Newer rsync versions (3.4.3+) can reject relative alt-basis paths
+# which climb out of the destination directory.
+to_abs=$(cd "$to" && pwd) || exit 1
 
 function d {
 #For debugging, uncomment this:
@@ -50,29 +56,34 @@ function d {
     "$@"
 }
 
-# remove expired directories
-for dir in `find "$to" -maxdepth 1 -type d -mtime +$maxage`; do
-    #echo "NOTE: removing expired directory: $dir"
-    d rm -fr "$dir"
-done
+# Remove expired directories.  -mindepth 1 keeps find from ever
+# returning (and us from removing) "$to" itself.
+d find "$to" -mindepth 1 -maxdepth 1 -type d -mtime +"$maxage" \
+  -exec rm -fr {} +
 
-mostrecent=`(cd "$to"; /bin/ls -r) | grep '^[0-9]' | head -1`
-today=`date +%Y.%m.%d-%H:%M:%S`
+# The directory names sort chronologically, so the last match is the
+# most recent.
+mostrecent=
+for entry in "$to"/[0-9]*; do
+    [ -d "$entry" ] && mostrecent=${entry##*/}
+done
+today=$(date +%Y.%m.%d-%H:%M:%S)
 
 if [ -z "$mostrecent" ]; then
     echo No older mirror to rotate.  Starting fresh.
 elif [ "$(uname -s)" = "Darwin" ]; then
     ##### Mac OS doesn't have "cp -l"... so use rsync
     #echo most recent is $mostrecent.  Making links.
-    d rsync -qa --link-dest=../$mostrecent $to/$mostrecent/ $to/$today
+    d rsync -qa --link-dest="$to_abs/$mostrecent" \
+      "$to/$mostrecent/" "$to/$today"
 else
     #echo most recent is $mostrecent.  Making links.
-    d cp -al $to/$mostrecent $to/$today
+    d cp -al "$to/$mostrecent" "$to/$today"
 fi
 
-[ "$knock" ] && knock -q $knock
+[ "$knock" ] && knock -q "$knock"
 
-d myrsync $opts "$from" "$to/$today"
+d myrsync "${opts[@]}" "$from" "$to/$today"
 
 # Note: rsync will set the modification time of the destination
 # directory to the modification time of the source directory so we touch
