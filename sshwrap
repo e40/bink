@@ -160,7 +160,12 @@ else
     ssh_minor_version=0
 fi
 
-options="-o AddKeysToAgent=yes"
+# WHY WAS THIS ADDED????
+# 12/18/2026: removing it because I want to have a separate SSH key
+#   for host git and this was defeating the purpose of that, adding
+#   it to my agent!
+#options="-o AddKeysToAgent=yes"
+options=
 
 if (( ssh_major_version < 10 ||
       ( ssh_major_version = 10 && ssh_minor_version < 1 ) ))
